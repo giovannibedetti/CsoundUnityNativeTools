@@ -11,7 +11,7 @@ set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
 # Build artefacts are copied to:
 #   <package>/Runtime/macOS/CsoundNativeInput.bundle
 #   <package>/Runtime/iOS/libCsoundNativeInput.a
-#   <package>/Runtime/VisionOS/libCsoundNativeInput.a
+#   <package>/Runtime/visionOS/libCsoundNativeInput.a
 #   <package>/Runtime/Android/<abi>/libcsnativeinput.so
 #   <package>/Runtime/Win64/CsoundNativeInput.dll
 # ============================================================
@@ -29,6 +29,12 @@ endif()
 
 # Shared Apple source (macOS + iOS + visionOS use cni_apple.mm)
 set(APPLE_SRC "${SRC_DIR}/cni_apple.mm")
+
+set(APPLE_INPUT_LIBRARY "libCsoundNativeInput.a")
+string(TOLOWER "${CMAKE_OSX_SYSROOT}" APPLE_INPUT_SDK)
+if(APPLE_INPUT_SDK MATCHES "simulator")
+    set(APPLE_INPUT_LIBRARY "libCsoundNativeInput-simulator.a")
+endif()
 
 # ============================================================
 # macOS — universal bundle (arm64 + x86_64)
@@ -89,19 +95,18 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED  "NO"
     )
 
-    find_library(AUDIOUNIT_LIB   AudioUnit    REQUIRED)
     find_library(AUDIOTOOLBOX_LIB AudioToolbox REQUIRED)
     find_library(AVFOUNDATION_LIB AVFoundation REQUIRED)
     find_library(FOUNDATION_LIB  Foundation   REQUIRED)
     target_link_libraries(CsoundNativeInput
-        "${AUDIOUNIT_LIB}" "${AUDIOTOOLBOX_LIB}"
+        "${AUDIOTOOLBOX_LIB}"
         "${AVFOUNDATION_LIB}" "${FOUNDATION_LIB}")
 
     if(CSOUNDUNITY_PACKAGE_PATH)
         add_custom_command(TARGET CsoundNativeInput POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
                 "$<TARGET_FILE:CsoundNativeInput>"
-                "${CSOUNDUNITY_PACKAGE_PATH}/Runtime/iOS/libCsoundNativeInput.a"
+                "${CSOUNDUNITY_PACKAGE_PATH}/Runtime/iOS/${APPLE_INPUT_LIBRARY}"
             COMMENT "Copying libCsoundNativeInput.a to Unity package (iOS)")
     endif()
 endif()
@@ -126,19 +131,18 @@ if(CMAKE_SYSTEM_NAME STREQUAL "visionOS")
         XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO"
     )
 
-    find_library(AUDIOUNIT_LIB    AudioUnit    REQUIRED)
     find_library(AUDIOTOOLBOX_LIB AudioToolbox REQUIRED)
     find_library(AVFOUNDATION_LIB AVFoundation REQUIRED)
     find_library(FOUNDATION_LIB   Foundation   REQUIRED)
     target_link_libraries(CsoundNativeInput
-        "${AUDIOUNIT_LIB}" "${AUDIOTOOLBOX_LIB}"
+        "${AUDIOTOOLBOX_LIB}"
         "${AVFOUNDATION_LIB}" "${FOUNDATION_LIB}")
 
     if(CSOUNDUNITY_PACKAGE_PATH)
         add_custom_command(TARGET CsoundNativeInput POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
                 "$<TARGET_FILE:CsoundNativeInput>"
-                "${CSOUNDUNITY_PACKAGE_PATH}/Runtime/VisionOS/libCsoundNativeInput.a"
+                "${CSOUNDUNITY_PACKAGE_PATH}/Runtime/visionOS/${APPLE_INPUT_LIBRARY}"
             COMMENT "Copying libCsoundNativeInput.a to Unity package (visionOS)")
     endif()
 endif()

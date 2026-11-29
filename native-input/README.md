@@ -33,12 +33,27 @@ Then run the relevant script:
 | Host | Script |
 |---|---|
 | macOS | `./build-macos.sh`  |
-| macOS (iOS) | `./build-ios.sh`    |
+| macOS (iOS device) | `./build-ios.sh` |
+| macOS (Apple SDK variants) | `./build-apple.sh <variant>` |
 | macOS / Linux | `./build-android.sh` (all 4 ABIs) |
 | Windows (PowerShell) | `.\build-windows.ps1` |
 
 Each script invokes CMake, builds, and copies the artefact into the
 CsoundUnity package via the `CSOUNDUNITY_PACKAGE_PATH` env var.
+
+For ARM64 iOS and visionOS device/simulator builds, use CMake 3.28 or newer and Xcode:
+
+```bash
+./build-apple.sh ios-device
+./build-apple.sh ios-simulator
+./build-apple.sh visionos-device
+./build-apple.sh visionos-simulator
+```
+
+Device builds copy `libCsoundNativeInput.a`; simulator builds copy
+`libCsoundNativeInput-simulator.a`. Leave `CSOUNDUNITY_PACKAGE_PATH` unset to
+build without copying. `CNI_BUILD_ROOT` changes the build directory and
+`CNI_BUILD_JOBS` controls parallel compilation.
 
 ## Notes
 
